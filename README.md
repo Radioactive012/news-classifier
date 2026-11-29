@@ -16,7 +16,7 @@ The AI runs on Render's free plan, which normally sleeps after 15 minutes withou
 
 ## Results
 
-Trained and tested on two datasets: **BBC News** (full articles, 2004–05) and **HuffPost** (headlines and summaries, 2012–22). The 1,211 test articles were never used for training. See [reports/REPORT.md](reports/REPORT.md) for the full write-up.
+Trained and tested on two datasets: **BBC News** (full articles, 2004–05) and **HuffPost** (headlines and summaries, 2012–22). The 1,211 test articles were never used for training. See [reports/REPORT.md](reports/REPORT.md) for the full write-up, and [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for a beginner-friendly explanation of how everything works.
 
 | Model | Overall | BBC 2004–05 | HuffPost 2012–22 |
 |---|---|---|---|
