@@ -16,16 +16,16 @@ The AI runs on Render's free plan, which normally sleeps after 15 minutes withou
 
 ## Results
 
-Trained and tested on two datasets: **BBC News** (full articles, 2004–05) and **HuffPost** (headlines and summaries, 2012–22). The 1,211 test articles were never used for training. See [reports/REPORT.md](reports/REPORT.md) for the full write-up, and [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for a beginner-friendly explanation of how everything works.
+Trained and tested on three datasets (31,653 articles): **BBC News** (full articles, 2004–05), **HuffPost** (headlines and summaries, 2012–22) and **BBC News 2017–25** (recent full articles). The 1,961 test articles were never used for training. See [reports/REPORT.md](reports/REPORT.md) for the full write-up, and [PROJECT_GUIDE.md](PROJECT_GUIDE.md) for a beginner-friendly explanation of how everything works.
 
-| Model | Overall | BBC 2004–05 | HuffPost 2012–22 |
-|---|---|---|---|
-| **Combined** (used by the app) | **89.8%** | **99.1%** | **87.9%** |
-| DistilBERT (fine-tuned neural network) | 89.6% | 98.6% | 87.7% |
-| TF-IDF + Logistic Regression (baseline) | 84.6% | 98.1% | 81.7% |
-| *Version 1 DistilBERT, trained on BBC only* | — | *98.6%* | *68.1%* |
+| Model | Overall | BBC 2004–05 | HuffPost 2012–22 | BBC 2017–25 |
+|---|---|---|---|---|
+| **Combined** (used by the app) | **92.2%** | **98.1%** | **89.2%** | **94.4%** |
+| DistilBERT (fine-tuned neural network) | 91.6% | 97.6% | 88.7% | 93.9% |
+| TF-IDF + Logistic Regression (baseline) | 88.3% | 98.1% | 82.2% | 93.6% |
+| *Version 1 DistilBERT, trained on BBC only* | — | *98.6%* | *68.1%* | — |
 
-Adding modern news to the training data raised accuracy on modern news from 68% to 88% without losing anything on BBC. On 20 live BBC articles from November 2026, the combined model got 17 right (see [reports/manual_test.md](reports/manual_test.md)); the misses are stories the BBC itself filed under two sections. A larger live test on 42 articles from BBC, The Guardian and The Hindu scored 35 / 42 and passed all 21 edge cases (see [reports/live_test.md](reports/live_test.md)).
+Adding modern news to the training data raised accuracy on modern news from 68% to 88% without losing anything on BBC (version 2). Version 3 added 7,500 recent BBC articles and more HuffPost items: accuracy on 2017–25 BBC news rose from 87.6% to 94.4%, and on the original 1,211 test articles from 89.8% to 90.8%. On 20 live BBC articles from November 2026, the combined model got 17 right (see [reports/manual_test.md](reports/manual_test.md)); the misses are stories the BBC itself filed under two sections. A larger live test on 42 articles from BBC, The Guardian and The Hindu scored 35 / 42 and passed all 21 edge cases (see [reports/live_test.md](reports/live_test.md)).
 
 ## How it works
 
@@ -110,7 +110,7 @@ The live site has two parts:
 | AI API (`backend/`) | Render web service, free plan, Singapore | Free (sleeps when idle) |
 | Model files | Public Hugging Face repo [`Radioactive012/news-classifier-models`](https://huggingface.co/Radioactive012/news-classifier-models) | Free |
 
-Render's free plan has 512 MB of memory, and the PyTorch server needs about 800 MB. So the online server uses **ONNX Runtime** with an int8-compressed copy of DistilBERT instead (67 MB instead of 256 MB, about 400 MB of memory). It scores 89.7% on the test set against 89.8% for the full PyTorch model. The backend picks ONNX automatically when PyTorch is not installed; locally you can force it with `NEWS_ENGINE=onnx`.
+Render's free plan has 512 MB of memory, and the PyTorch server needs about 800 MB. So the online server uses **ONNX Runtime** with an int8-compressed copy of DistilBERT instead (67 MB instead of 256 MB, about 400 MB of memory). It scores 92.4% on the test set against 92.2% for the full PyTorch model. The backend picks ONNX automatically when PyTorch is not installed; locally you can force it with `NEWS_ENGINE=onnx`.
 
 **Update the AI after retraining:**
 

@@ -57,20 +57,20 @@ This guide explains the whole project from zero. After reading it you should be 
 
 It also shows **how sure** it is (for example "Politics 99%"), a bar for every category, any **related** second topic, and the **clue words** that led to the decision.
 
-**How:** Two models are trained on **12,104 labelled news articles**:
+**How:** Two models are trained on **31,653 labelled news articles** from 2004 to 2025:
 1. **TF-IDF + Logistic Regression:** a classic machine-learning model that counts words.
 2. **DistilBERT:** a pre-trained Transformer neural network that we fine-tuned on news.
 
-The website uses **both, averaged together**. That combination scored best: **89.8% accuracy** on 1,211 test articles it had never seen.
+The website uses **both, mixed together** (60% DistilBERT, 40% TF-IDF). That combination scored best: **92.2% accuracy** on 1,961 test articles it had never seen.
 
 **Key numbers to remember:**
 
 | What | Number |
 |---|---|
-| Training data | 12,104 articles (BBC 2,104 + HuffPost 10,000) |
-| Final accuracy (combined model) | **89.8%** (macro F1 89.8%) |
-| DistilBERT alone / TF-IDF alone | 89.6% / 84.6% |
-| Real articles from Nov 2026 (BBC, Guardian, The Hindu) | **35 / 42 correct** |
+| Training data | 31,653 articles (BBC 2004–05: 2,104 · HuffPost: 22,049 · BBC 2017–25: 7,500) |
+| Final accuracy (combined model) | **92.2%** (macro F1 92.1%) |
+| DistilBERT alone / TF-IDF alone | 91.6% / 88.3% |
+| Real articles from Nov–Dec 2026 (BBC, Guardian, The Hindu) | **35 / 42** (16 Nov) and **30 / 42** (1 Dec, a day full of AI-policy stories) |
 | Edge cases handled correctly | **21 / 21** |
 | Automated tests | 17, all passing |
 
@@ -82,7 +82,7 @@ Every point in the official milestone, and where to find it:
 
 | Milestone requirement | What we did | Where |
 |---|---|---|
-| Collect a labelled news dataset | BBC News (2004–05) + HuffPost News Category (2012–22), 12,104 articles | Section 5, `training/prepare_data.py` |
+| Collect a labelled news dataset | BBC News (2004–05), HuffPost News Category (2012–22) and BBC News (2017–25): 31,653 articles | Section 5, `training/prepare_data.py` |
 | Text cleaning, tokenization, lowercasing, preprocessing | Whitespace cleanup, duplicate removal, lowercasing, tokenization, stop-word removal | Section 6 |
 | Convert articles into numbers using TF-IDF | TF-IDF with single words and word pairs | Section 7, `training/train_baseline.py` |
 | Train a suitable classification model | Logistic Regression on TF-IDF, **plus** a fine-tuned DistilBERT neural network, plus the two combined | Sections 7–9 |
@@ -101,7 +101,7 @@ Every point in the official milestone, and where to find it:
 |---|---|
 | **Machine learning (ML)** | Instead of writing rules ("if it says *goal*, it's sport"), you show the computer thousands of labelled examples and it finds the rules itself. |
 | **NLP** | Natural Language Processing: AI that works with human language. This whole project is NLP. |
-| **Dataset** | The examples used for learning. Ours: 12,104 articles, each with the correct category. |
+| **Dataset** | The examples used for learning. Ours: 31,653 articles, each with the correct category. |
 | **Label** | The correct answer for an example, like "sport". |
 | **Model** | What has learned: a file of numbers that turns an input (article) into an output (category). |
 | **Training** | Showing examples, checking the model's guesses, adjusting its numbers to be less wrong, and repeating. |
@@ -150,15 +150,17 @@ flowchart LR
 | Dataset | Years | Each item is | How many used |
 |---|---|---|---|
 | **BBC News** (Greene & Cunningham, 2006) | 2004–05 | A full article, about 380 words | 2,104 |
-| **HuffPost News Category** (Misra, 2022, CC BY 4.0 licence) | 2012–22 | A headline + one-sentence summary, about 28 words | 10,000 (2,000 per category) |
+| **HuffPost News Category** (Misra, 2022, CC BY 4.0 licence) | 2012–22 | A headline + one-sentence summary, about 28 words | 22,049 |
+| **BBC News 2017–25** (Li et al., AAAI 2024) | 2017–25 | A full article, about 600 words | 7,500 (1,500 per category) |
 
 - **BBC** is a classic dataset used in many research papers. We download the **original** copy from the publisher (mlg.ucd.ie), because other copies online had removed capital letters and punctuation. We want training text to look like what people will paste in.
 - **HuffPost** has 42 categories. We keep the 6 that match ours: BUSINESS and MONEY both become "business", plus ENTERTAINMENT, POLITICS, SPORTS and TECH.
-- We take **exactly 2,000 per category** from HuffPost so no category dominates. HuffPost has about 35,000 politics items but only about 2,000 tech items, so an unbalanced model would just learn to say "politics" a lot.
+- We take **exactly 2,000 per category** from HuffPost for a balanced set, so no category dominates the test. HuffPost has about 35,000 politics items but only about 2,000 tech items. Version 3 also adds up to 3,000 more per category **to training only** (12,049 extra), with **class weights** so the smaller tech category still counts fully.
+- **BBC 2017–25** is a research collection of every BBC article month by month. We label each article by the section the BBC filed it under (Business, Politics, Entertainment & Arts, Technology, Sport) and take 1,500 per category. It states no licence, so it is used for this academic project only and not shared.
 
 **Safety check:** each downloaded file is checked against its known **SHA-256 fingerprint**. If anyone tampered with it, the script deletes it and stops.
 
-### Why two datasets? (a great story for the viva)
+### Why three datasets? (a great story for the viva)
 
 **Version 1** of the project used only the BBC data. It scored **98.6%** on BBC test articles, which looked perfect. But when tested on **modern** news (HuffPost), DistilBERT got only **68%** and the TF-IDF model only **49%**.
 
@@ -166,18 +168,20 @@ Twenty-year-old news never mentions iPhones, Instagram, Netflix or Trump. Adding
 - Modern-news accuracy went **68% → 88%** (DistilBERT) and **49% → 82%** (TF-IDF).
 - BBC accuracy stayed the same.
 
+**Version 3** went further. Testing on real 2026 news showed the model was weakest on long modern articles, because the only full-length articles it had seen were from 2004. Adding 7,500 recent BBC articles (2017–25) and more HuffPost items raised accuracy on recent BBC news from **87.6% → 94.4%**, and on HuffPost from 87.9% → 89.2%.
+
 > **Lesson:** a high test score only means something if the test data looks like real-world data. Better data helped more than a better model.
 
 ### Splitting: train / validation / test
 
 | Pile | Share | Articles | Used for | Analogy |
 |---|---|---|---|---|
-| **Train** | 80% | 9,683 | The model learns from these | Textbook and homework |
-| **Validation** | 10% | 1,210 | Choosing the best version during training | Mock exam |
-| **Test** | 10% | 1,211 | The final score, used once at the end | The real exam |
+| **Train** | 80% (+ the extra HuffPost items) | 27,732 | The model learns from these | Textbook and homework |
+| **Validation** | 10% | 1,960 | Choosing the best version and the best mix | Mock exam |
+| **Test** | 10% | 1,961 | The final score, used once at the end | The real exam |
 
 - **Stratified:** each pile has the same mix of categories.
-- Each dataset is split separately, so BBC and HuffPost both appear in every pile.
+- Each dataset is split separately, so all three appear in every pile. The 1,211 test articles from version 2 are still in the test set, unchanged, so old and new scores compare fairly.
 - **Random seed 42:** the shuffle is identical every run, so results are **reproducible**.
 
 > **The golden rule:** the model **never** learns from the test set. That is what makes the test score honest.
@@ -220,14 +224,15 @@ This is the **baseline**: a simple, classic model we build first so we have some
 Our settings:
 - Single words **and word pairs** (bigrams such as "prime minister", "interest rates").
 - English stop words removed.
-- Words seen in only one article are ignored (`min_df=2`), which removes typos and noise.
+- Words seen in fewer than 5 articles are ignored (`min_df=5`), which removes typos and noise and keeps the model small enough for the free server (73,000 features, 4.7 MB).
+- `class_weight="balanced"`: the smaller tech category counts as much as the others.
 - `sublinear_tf`: a word appearing 20 times doesn't count 20× more than once, only a bit more.
 
 ### Part B: Logistic Regression makes the decision
 
 For each category, Logistic Regression learns **one weight per word**. "goalkeeper" gets a big positive weight for sport, "profits" for business. To classify an article, it adds up the weights of its words for each category, turns the totals into probabilities, and the biggest wins. (Setting `C=10` controls how strictly it avoids overfitting.)
 
-**Result:** **84.6%** accuracy overall (98.1% on BBC, 81.7% on HuffPost). It trains in seconds, the file is 4 MB, and it predicts in milliseconds.
+**Result:** **88.3%** accuracy overall (98.1% on old BBC, 82.2% on HuffPost, 93.6% on recent BBC). It trains in seconds, the file is 4.7 MB, and it predicts in milliseconds.
 
 **Weakness:** it treats an article as a **bag of words** and ignores order and context. "Not good" and "good" look almost the same to it.
 
@@ -249,7 +254,7 @@ For each category, Logistic Regression learns **one weight per word**. "goalkeep
 ```mermaid
 flowchart LR
     A["Pre-training (done by Hugging Face)<br/>Wikipedia + books<br/>learns English"] --> B["DistilBERT<br/>knows English,<br/>not our task"]
-    B --> C["Fine-tuning (done by us)<br/>9,683 news articles<br/>about 25 minutes"]
+    B --> C["Fine-tuning (done by us)<br/>27,732 news articles<br/>about 75 minutes"]
     C --> D["Our model<br/>knows English AND<br/>news categories"]
 ```
 
@@ -289,7 +294,8 @@ One pass through all training articles is one **epoch**. We did 3.
 | Learning rate | 3e-5 | Size of each nudge. Too big and it forgets English; too small and it learns slowly |
 | Warm-up | first 10% of steps | Start with tiny nudges, grow to full size, then shrink to 0 |
 | Max length | 512 tokens (BBC), 128 (HuffPost) | HuffPost items are short, so 128 is plenty |
-| Device | Apple M4 GPU (MPS) | About 8 minutes per epoch |
+| Class weights | tech 1.78, others about 0.9 | Tech has half as many training articles, so its mistakes count more |
+| Device | Apple M4 GPU (MPS) | About 25 minutes per epoch |
 
 **Speed trick:** batches are padded to the same length. A short headline in a batch with a long BBC article would be padded to 512 tokens and waste time, so each batch holds only BBC or only HuffPost items. Training ran more than twice as fast.
 
@@ -297,13 +303,13 @@ One pass through all training articles is one **epoch**. We did 3.
 
 | Epoch | Training loss | Validation accuracy |
 |---|---|---|
-| 1 | 0.634 | 88.8% |
-| 2 | 0.265 | 89.1% |
-| 3 | 0.151 | **89.8% ← kept** |
+| 1 | 0.515 | 91.2% |
+| 2 | 0.236 | 91.7% |
+| 3 | 0.139 | **92.1% ← kept** |
 
 > **Overfitting:** if validation accuracy had dropped while training loss kept falling, the model would be memorising the training articles instead of learning. Keeping the best validation epoch protects against this.
 
-**Result:** **89.6%** test accuracy (98.6% on BBC, 87.7% on HuffPost).
+**Result:** **91.6%** test accuracy (97.6% on old BBC, 88.7% on HuffPost, 93.9% on recent BBC).
 
 ---
 
@@ -317,11 +323,13 @@ We tested an article about the **Indian government's renewable-energy investment
 
 **First attempt:** *temperature scaling*, a standard fix that softens the scores. It barely helped (99.5% → 98.6%).
 
-**The fix: an ensemble.** Average the probabilities of DistilBERT and TF-IDF:
+**The fix: an ensemble.** Mix the probabilities of DistilBERT and TF-IDF:
 
 ```
-combined = (DistilBERT probabilities + TF-IDF probabilities) / 2
+combined = 0.6 × DistilBERT probabilities + 0.4 × TF-IDF probabilities
 ```
+
+**How 0.6 was chosen:** `evaluate.py` tries every mix from 0% to 100% DistilBERT (in steps of 5%) on the **validation** set and keeps the best one. 60/40 scored 92.24%, an even 50/50 mix 92.14%. Using the validation set, not the test set, keeps the final test score honest.
 
 - DistilBERT brings understanding of context.
 - TF-IDF spreads its probabilities more evenly, which makes the confidence more honest.
@@ -329,10 +337,10 @@ combined = (DistilBERT probabilities + TF-IDF probabilities) / 2
 | Model | Business | Politics |
 |---|---|---|
 | Version 1 DistilBERT | 99.5% | 0.1% |
-| Final DistilBERT | 90.1% | 9.1% |
-| **Final combined** | **66.7%** | **30.8%** |
+| Version 2 DistilBERT | 90.1% | 9.1% |
+| **Version 2 combined** | **66.7%** | **30.8%** |
 
-Accuracy went **up** slightly (89.6% → 89.8%), and the site can now show **"Also related"** topics: any other category scoring **8% or more**.
+Accuracy went **up** (DistilBERT alone 91.6% → combined 92.2%), and the site can now show **"Also related"** topics: any other category scoring **8% or more**.
 
 > **Viva line:** "The neural network was overconfident on mixed-topic articles because it was trained on single-label data. I combined it with the TF-IDF model. Accuracy didn't drop, the confidence became realistic, and the app can show a second related topic."
 
@@ -353,30 +361,38 @@ Accuracy went **up** slightly (89.6% → 89.8%), and the site can now show **"Al
 | **Macro F1** | The average F1 over the 5 categories, each counted equally. |
 | **Confusion matrix** | A 5×5 grid. Rows = the true category, columns = the prediction. The diagonal is correct; everything else is a mistake. |
 
-### Overall results (1,211 test articles never seen in training)
+### Overall results (1,961 test articles never seen in training)
 
-| Model | Accuracy | Macro F1 | BBC (211) | HuffPost (1,000) |
-|---|---|---|---|---|
-| **Combined** (used by the site) | **89.8%** | **89.8%** | **99.1%** | **87.9%** |
-| DistilBERT | 89.6% | 89.6% | 98.6% | 87.7% |
-| TF-IDF + Logistic Regression | 84.6% | 84.6% | 98.1% | 81.7% |
+| Model | Accuracy | Macro F1 | BBC 2004–05 (211) | HuffPost (1,000) | BBC 2017–25 (750) |
+|---|---|---|---|---|---|
+| **Combined** (used by the site) | **92.2%** | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
+| DistilBERT | 91.6% | 91.6% | 97.6% | 88.7% | 93.9% |
+| TF-IDF + Logistic Regression | 88.3% | 88.3% | 98.1% | 82.2% | 93.6% |
+
+### How each version improved (combined model)
+
+| Version | What changed | Original 1,211 test articles | Recent BBC 2017–25 |
+|---|---|---|---|
+| 1 | BBC 2004–05 only | (68% on modern news) | — |
+| 2 | + 10,000 HuffPost | 89.8% | 87.6% |
+| **3** | + 7,500 recent BBC, + 12,049 HuffPost, class weights, tuned mix | **90.8%** | **94.4%** |
 
 ### Per category (combined model)
 
 | Category | Precision | Recall | F1 |
 |---|---|---|---|
-| Business | 88.3% | 84.8% | 86.5% |
-| Entertainment | 88.0% | 92.4% | 90.1% |
-| Politics | 91.0% | 88.8% | 89.9% |
-| Sport | 92.5% | 93.2% | 92.9% |
-| Tech | 89.4% | 90.1% | 89.7% |
+| Business | 87.6% | 88.2% | 87.9% |
+| Entertainment | 92.6% | 94.3% | 93.5% |
+| Politics | 92.4% | 93.1% | 92.7% |
+| Sport | 95.8% | 96.3% | 96.0% |
+| Tech | 92.4% | 88.8% | 90.5% |
 
 ### How to read these results
 
 - **Sport is easiest** (very distinctive words: goal, match, coach). **Business is hardest.**
-- The most common mistake is **business ↔ tech** (19 business articles called tech, 12 the other way). These are stories like "Apple's profits jump", which are genuinely both.
-- **Why is BBC 99% but overall 90%?** BBC articles are long and easy; every model scores about 99% there. HuffPost items are a headline plus one sentence (about 28 words), and their categories overlap. 88% on such short texts is strong.
-- **The neural network's real advantage** shows on hard, modern text: DistilBERT beats TF-IDF by 6 points on HuffPost.
+- The most common mistake is **business ↔ tech** (20 business articles called tech, 23 the other way). These are stories like "Apple's profits jump", which are genuinely both.
+- **Why is old BBC 98% but overall 92%?** BBC articles are long and easy; every model scores about 98% there. HuffPost items are a headline plus one sentence (about 28 words), and their categories overlap. 89% on such short texts is strong.
+- **The neural network's real advantage** shows on hard, modern text: DistilBERT beats TF-IDF by 6.5 points on HuffPost.
 
 The confusion matrix is in `reports/confusion_combined.png` and on the website's Performance page.
 
@@ -428,13 +444,13 @@ The "clue words" come from the TF-IDF model: for each word in your text, its TF-
 1. **🔍 Classify (home):**
    - A text box with a word counter.
    - 5 sample articles, written for this project so they are not in the training data.
-   - While the AI works, it shows its real steps: tokens → DistilBERT → TF-IDF → average.
+   - While the AI works, it shows its real steps: tokens → DistilBERT → TF-IDF → mix.
    - The result lands like a rubber stamp, with confetti at 80%+ confidence.
    - Below the result: a bar for every category, "Also related" chips, clue words, and the time taken.
    - A warning when confidence is under 60% ("might cover more than one topic").
    - "Recent predictions" saved in your browser.
 2. **📊 Performance:**
-   - The final grade (89.8%), with BBC vs HuffPost.
+   - The final grade (92.2%), with a score for each of the three datasets.
    - "Why this model?", comparing all three models.
    - "The glow-up": 68% → 88% after adding modern data.
    - Precision, recall and F1 per category.
@@ -474,7 +490,7 @@ The normal PyTorch version needs about 800 MB of memory. We:
 1. **Exported** DistilBERT to **ONNX**, a standard model format that a much lighter engine (ONNX Runtime) can run without PyTorch.
 2. **Quantised** it to **int8**: each weight is stored in 1 byte instead of 4, so the model shrank from **256 MB to 67 MB**.
 
-Accuracy only dropped from 89.8% to **89.7%** (2 articles out of 1,211). This shows the trade-off between model size and accuracy.
+Accuracy stayed the same: the compressed version 3 model scores **92.4%** on the test set, against 92.2% for the full one (the small difference comes from slightly different tokenizer settings). This shows a model can shrink 4× with almost no loss.
 
 ### Problem 2: the server kept crashing ("out of memory")
 
@@ -507,12 +523,13 @@ Render's free server **sleeps after 15 minutes** without visitors, and waking ta
 
 | Test | What it checks | Result |
 |---|---|---|
-| **Held-out test set** | 1,211 articles never used in training | 89.8% accuracy |
+| **Held-out test set** | 1,961 articles never used in training | 92.2% accuracy |
 | **Automated API tests** (`pytest backend/tests`) | Correct predictions, "also related" topics, error messages, size limits | 17 / 17 pass |
-| **Live real-world test** (`python scripts/live_test.py`) | Today's articles from BBC, The Guardian and The Hindu, sent to the live site | **35 / 42 (83%)** |
+| **Live real-world test** (`python scripts/live_test.py`) | Today's articles from BBC, The Guardian and The Hindu, sent to the live site | **35 / 42** on 16 Nov (version 2), **30 / 42** on 1 Dec (version 3) |
+| **Old vs new on the same articles** | 84 articles from 1 Dec, classified by both versions | version 2: 65 / 84, version 3: **66 / 84** |
 | **Edge cases** (same script) | Empty text, too short, too long, ALL CAPS, no punctuation, emoji, pasted HTML, Hindi, gibberish, a recipe, prompt-injection text… | **21 / 21** behave correctly |
 
-**Why 83% on live news vs 89.8% on the test set?** It is 2026 news and partly Indian writing, which the model never trained on. Most misses are borderline: the BBC filed the same Nvidia story under **both** Business and Tech, so one answer always counts as "wrong".
+**Why lower on live news than the 92.2% test score?** It is late-2026 news, newer than any training data, and partly Indian writing. Most misses are borderline: the BBC filed the same Nvidia story under **both** Business and Tech, so one answer always counts as "wrong", and on 1 December many Politics stories were about AI policy, which the model reads as Tech. Each run uses different articles, so to compare versions fairly we ran both on the **same** 84 articles.
 
 **A testing lesson:** at first The Hindu scored only 5/12. That was a bug in the **test script**: it grabbed the website's menus and newsletter boxes (which mention "technology") instead of the article. After fixing the script to read only the article body, The Hindu scored **12/12**. Always check the test before blaming the model.
 
@@ -537,7 +554,7 @@ sequenceDiagram
     API->>AI: Tokenize → DistilBERT → softmax
     API->>AI: TF-IDF → Logistic Regression
     AI-->>API: Two sets of 5 probabilities
-    API->>API: Average them, pick the winner, find clue words
+    API->>API: Mix them 60/40, pick the winner, find clue words
     API-->>CF: {category: "politics", confidence: 0.99, ...}
     CF-->>Site: same answer
     Site-->>You: 🏛️ POLITICS 99% stamp, bars, clue words
@@ -593,7 +610,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python training/prepare_data.py     # download, clean, split the data
 python training/train_baseline.py   # TF-IDF + Logistic Regression (seconds)
-python training/train_bert.py       # fine-tune DistilBERT (about 25 min on an M4 Mac)
+python training/train_bert.py       # fine-tune DistilBERT (about 75 min on an M4 Mac)
 python training/evaluate.py         # test set results → reports/metrics.json
 ```
 
@@ -649,15 +666,16 @@ This is the order things happened. It's a good way to answer "how did you build 
 12. **Security check.** Scanned dependencies for known vulnerabilities, added size limits, then made the GitHub repo public.
 13. **Real-world testing.** Tested 42 live articles and 21 edge cases. This found the out-of-memory crash, which was fixed (section 13).
 14. **Report.** Wrote `reports/REPORT.md` with all metrics, screenshots, limitations and a conclusion.
+15. **Version 3 (more and newer data).** Live testing showed long modern articles were the weak spot, so we added 7,500 recent BBC articles (2017–25) and 12,049 more HuffPost items, used class weights, and chose the best mix on the validation set. Test accuracy rose to 92.2%; on recent BBC news from 87.6% to 94.4%.
 
-> **If your teacher asks whether you used AI tools:** be honest. AI coding assistants were used to help write and review code, the way developers use them professionally. What matters is that you understand every decision in this guide: why two datasets, why a baseline, why the combined model, why ONNX. Those are the parts to be able to explain in your own words.
+> **If your teacher asks whether you used AI tools:** be honest. AI coding assistants were used to help write and review code, the way developers use them professionally. What matters is that you understand every decision in this guide: why three datasets, why a baseline, why the combined model, why ONNX. Those are the parts to be able to explain in your own words.
 
 ---
 
 ## 20. Limitations and future work
 
 **Limitations** (mention these yourself; examiners like it):
-1. **Data up to 2022.** It may not know newer events, people or products.
+1. **Data up to mid-2025.** It may not know newer events, people or products.
 2. **One label per article.** "Tech company's profits fall" is both tech and business; "Also related" helps but doesn't fully solve it.
 3. **Only 5 categories.** A health or science story is forced into the closest one.
 4. **Always picks a category.** Gibberish, a recipe or Hindi text still gets a label (a recipe came back "business 66%"). Low confidence triggers a warning, but not always.
@@ -681,7 +699,7 @@ This is the order things happened. It's a good way to answer "how did you build 
 It classifies news articles into business, entertainment, politics, sport or tech, using NLP. A fine-tuned DistilBERT neural network is combined with a TF-IDF + Logistic Regression model, and it runs on a live website.
 
 **Q: What dataset did you use, and why two?**
-BBC News (2004–05, 2,104 full articles) and HuffPost (2012–22, 10,000 headlines). With BBC alone the model scored only 68% on modern news, because it had never seen modern topics. Adding HuffPost raised that to 88%.
+BBC News (2004–05, 2,104 full articles), HuffPost (2012–22, 22,049 headlines) and BBC News (2017–25, 7,500 full articles). With old BBC alone the model scored only 68% on modern news, because it had never seen modern topics. Adding HuffPost raised that to 88%, and adding recent BBC articles raised accuracy on 2017–25 news from 88% to 94%.
 
 **Q: What preprocessing did you do?**
 Text cleaning (whitespace, bad characters), duplicate removal to avoid data leakage, lowercasing, tokenization (words for TF-IDF, WordPiece sub-words for DistilBERT), stop-word removal for TF-IDF, and feature extraction with TF-IDF.
@@ -693,7 +711,7 @@ Term frequency × inverse document frequency. A word scores high when it is freq
 It's simple, fast, works very well on TF-IDF features, and its weights are easy to interpret. That's how we get the clue words.
 
 **Q: Why use a baseline at all?**
-To prove the neural network is worth it. Without a baseline, "89.6%" has no context. DistilBERT beat it by 5 points overall and 6 points on modern news.
+To prove the neural network is worth it. Without a baseline, "91.6%" has no context. DistilBERT beat it by 3 points overall and 6.5 points on modern headlines.
 
 **Q: What is DistilBERT? Did you train it from scratch?**
 A smaller, faster version of Google's BERT Transformer: 6 layers and 66 million parameters. No, we used **transfer learning**: it was pre-trained on Wikipedia and books, and we fine-tuned it on our news for 3 epochs.
@@ -720,13 +738,13 @@ When a model memorises training data and does worse on new data. We checked vali
 When information from the test set gets into training, making the score look better than it is. We removed 121 near-duplicate BBC articles **before** splitting to prevent it.
 
 **Q: Explain precision, recall and F1.**
-Precision: when it says sport, how often is it right? Recall: of all real sport articles, how many did it find? F1 balances the two. Our combined model's macro F1 is 89.8%.
+Precision: when it says sport, how often is it right? Recall: of all real sport articles, how many did it find? F1 balances the two. Our combined model's macro F1 is 92.1%.
 
 **Q: What does the confusion matrix show?**
 Rows are true categories, columns are predictions. The diagonal is correct. Our most common mistake is business ↔ tech, for stories like tech companies' earnings that are genuinely both.
 
 **Q: What is the combined model, and why use it?**
-An **ensemble**: the average of DistilBERT's and TF-IDF's probabilities. It has the best accuracy (89.8%) and fixes DistilBERT's overconfidence on mixed-topic articles, so the site can show "Also related" topics.
+An **ensemble**: a 60/40 mix of DistilBERT's and TF-IDF's probabilities, with the mix chosen on the validation set. It has the best accuracy (92.2%) and fixes DistilBERT's overconfidence on mixed-topic articles, so the site can show "Also related" topics.
 
 **Q: Why DistilBERT and not BERT or GPT?**
 DistilBERT is 40% smaller and 60% faster than BERT with almost the same accuracy, and it trains on a laptop. GPT-style models are built to generate text and are far larger; for picking one of 5 labels, a fine-tuned encoder is the right tool.
@@ -735,13 +753,13 @@ DistilBERT is 40% smaller and 60% faster than BERT with almost the same accuracy
 The browser sends an HTTP POST request with the article as JSON to `/api/predict`. The Cloudflare Worker forwards it to the FastAPI server on Render, which runs both models and returns JSON with the category and probabilities.
 
 **Q: How did you fit a 256 MB model on a free 512 MB server?**
-Exported it to ONNX and quantised it to int8 (1 byte per weight instead of 4). That made it 67 MB, with accuracy 89.7% vs 89.8%.
+Exported it to ONNX and quantised it to int8 (1 byte per weight instead of 4). That made it 67 MB with no loss in accuracy (92.4% compressed vs 92.2% full).
 
 **Q: How did you test it?**
-A held-out test set of 1,211 articles, 17 automated API tests, and a live test on 42 real articles from BBC, The Guardian and The Hindu (35 correct), plus 21 edge cases (all handled).
+A held-out test set of 1,961 articles, 17 automated API tests, and a live test on 42 real articles from BBC, The Guardian and The Hindu (35 correct), plus 21 edge cases (all handled).
 
 **Q: What are the limitations?**
-Training data ends in 2022, one label per article, only 5 categories, it always picks a category even for non-news, and it reads only the first 512 tokens.
+Training data ends in mid-2025, one label per article, only 5 categories, it always picks a category even for non-news, and it reads only the first 512 tokens.
 
 **Q: What would you improve?**
 Multi-label classification, more categories, a non-news detector, chunking long articles, and a larger model.

@@ -1,61 +1,61 @@
 # Live test: real articles and edge cases
 
-Run on 16 November 2026 against https://news-classifier.assetdesk-archive-20261016.workers.dev (the live site, through its /api).
+Run on 01 December 2026 against https://news-classifier.assetdesk-archive-20261016.workers.dev (the live site, through its /api).
 
 ## Real articles
 
-**35 / 42 correct** (83%) on today's articles from BBC News, The Guardian and The Hindu. The section an outlet filed a story under is taken as its true category. 0 request(s) failed.
+**30 / 42 correct** (71%) on today's articles from BBC News, The Guardian and The Hindu. The section an outlet filed a story under is taken as its true category. 0 request(s) failed.
 
 | Outlet | Correct |
 |---|---|
-| BBC | 12 / 15 |
-| Guardian | 11 / 15 |
-| The Hindu | 12 / 12 |
+| BBC | 10 / 15 |
+| Guardian | 10 / 15 |
+| The Hindu | 10 / 12 |
 
 | Outlet | Section | Headline | Prediction | Also related |
 |---|---|---|---|---|
-| BBC | sport | [Robertson to cap it all as he takes King Kenny's crown](https://www.bbc.co.uk/sport/football/articles/cjp3v5r9enp1o?at_medium=RSS&at_campaign=rss) | ✅ sport (99%) |  |
-| BBC | sport | [Klopp says Infantino worse than Blatter](https://www.bbc.co.uk/sport/football/articles/cjr4gr2k41dxo?at_medium=RSS&at_campaign=rss) | ✅ sport (85%) | politics |
-| BBC | sport | [Burnham urges caution on scrapping 3pm TV blackout](https://www.bbc.co.uk/sport/football/articles/c6jre22p3941o?at_medium=RSS&at_campaign=rss) | ✅ sport (93%) |  |
-| BBC | politics | [UK lost more than it gained from Brexit, Burnham to say ahead of EU summit](https://www.bbc.co.uk/news/articles/crp3e1n5kezpo?at_medium=RSS&at_campaign=rss) | ✅ politics (96%) |  |
-| BBC | politics | [UK will have 'voice' but no vote on EU food rules in Brexit reset](https://www.bbc.co.uk/news/articles/c6wy4l8nl42wo?at_medium=RSS&at_campaign=rss) | ✅ politics (73%) | business |
-| BBC | politics | [Workers should get paid time off to train for crises, say peers](https://www.bbc.co.uk/news/articles/cq8j4yn1vjymo?at_medium=RSS&at_campaign=rss) | ✅ politics (86%) | tech |
-| BBC | business | [Elon Musk joins 'Bring Jensen Back' campaign to reinstate the ex-Nvidia boss](https://www.bbc.co.uk/news/articles/cry49plv8v3go?at_medium=RSS&at_campaign=rss) | ❌ tech (54%) | business, politics |
-| BBC | business | [Create more jobs for under-25s by cutting National Insurance, key report urges](https://www.bbc.co.uk/news/articles/c6p9dzmj514ko?at_medium=RSS&at_campaign=rss) | ✅ business (97%) |  |
-| BBC | business | [Intel sued by investors after PC sales slump hits share price](https://www.bbc.co.uk/news/articles/cw62p42p288do?at_medium=RSS&at_campaign=rss) | ✅ business (90%) | tech |
-| BBC | tech | [Elon Musk joins 'Bring Jensen Back' campaign to reinstate the ex-Nvidia boss](https://www.bbc.co.uk/news/articles/cry49plv8v3go?at_medium=RSS&at_campaign=rss) | ✅ tech (54%) | business, politics |
-| BBC | tech | [Intel sued by investors after PC sales slump hits share price](https://www.bbc.co.uk/news/articles/cw62p42p288do?at_medium=RSS&at_campaign=rss) | ❌ business (90%) | tech |
-| BBC | tech | [Suspected China spy linked to Nvidia's ex-boss left in 2025, Megaspeed says](https://www.bbc.co.uk/news/articles/cmdx1vpprk9vo?at_medium=RSS&at_campaign=rss) | ✅ tech (54%) | business |
-| BBC | entertainment | [Russell Brand prison message denying rape 'appalling' and being investigated, No 10 says](https://www.bbc.co.uk/news/articles/cm9d7pe8y559o?at_medium=RSS&at_campaign=rss) | ❌ politics (68%) | entertainment |
-| BBC | entertainment | [Brand moved from Wandsworth to category C prison, his wife confirms on podcast](https://www.bbc.co.uk/news/articles/cm7024p1ded3o?at_medium=RSS&at_campaign=rss) | ✅ entertainment (87%) |  |
-| BBC | entertainment | [Shakespeare chief threatens to resign over Birmingham move](https://www.bbc.co.uk/news/articles/cm752wdrw0zqo?at_medium=RSS&at_campaign=rss) | ✅ entertainment (55%) | tech, business, politics |
-| Guardian | sport | [French football head Philippe Diallo is shock contender to fight Infantino for Fifa job](https://www.theguardian.com/football/2026/nov/16/philippe-diallo-fifa-gianni-infantino-president-french-football-federation) | ❌ tech (59%) | sport |
-| Guardian | sport | [Jay Shah re-elected unopposed as ICC chair after board clears way for bigger IPL](https://www.theguardian.com/sport/2026/nov/16/jay-shah-icc-chair-bigger-ipl-cricket) | ✅ sport (67%) | business, politics |
-| Guardian | sport | [Moeen Ali warns England ‘cannot win the World Cup’ by sidelining Adil Rashid](https://www.theguardian.com/sport/2026/nov/16/moeen-ali-warns-england-world-cup-sidelining-adil-rashid) | ✅ sport (99%) |  |
-| Guardian | politics | [Share your thoughts on Andy Burnham’s plan for a new EU deal](https://www.theguardian.com/politics/2026/nov/16/brexit-share-your-thoughts-on-andy-burnhams-plan-for-a-new-eu-deal) | ❌ tech (56%) | politics, business |
-| Guardian | politics | [Barristers could be barred from practice over use of rape myths, warns justice secretary](https://www.theguardian.com/law/2026/nov/16/barristers-barred-practice-rape-myths-russell-brand-trial) | ✅ politics (85%) |  |
-| Guardian | politics | [Burnham pledges early intervention and ‘benefits backstop’ to tackle youth jobs crisis](https://www.theguardian.com/society/2026/nov/15/no-free-lunch-milburn-mcfadden-kuenssberg-uk-benefits-youth-unemployment-neet) | ✅ politics (71%) | business |
-| Guardian | business | [Great Britain’s oldest renewables projects could rake in nearly £9bn next year](https://www.theguardian.com/business/2026/nov/16/great-britain-renewable-energy-subsidies-wind-solar) | ✅ business (94%) |  |
-| Guardian | business | [Weakening UK electric vehicle targets would hurt car industry, ministers told](https://www.theguardian.com/environment/2026/nov/16/weakening-uk-electric-vehicle-targets-would-hurt-car-industry-ministers-told) | ❌ politics (51%) | business |
-| Guardian | business | [Burnham pledges early intervention and ‘benefits backstop’ to tackle youth jobs crisis](https://www.theguardian.com/society/2026/nov/15/no-free-lunch-milburn-mcfadden-kuenssberg-uk-benefits-youth-unemployment-neet) | ❌ politics (71%) | business |
-| Guardian | tech | [Elon Musk joins 165,000 others calling for Nvidia to bring back Jensen Huang in open letter](https://www.theguardian.com/technology/2026/nov/16/elon-musk-tech-execs-open-letter-jensen-huang-return-nvidia-ceo) | ✅ tech (59%) | business |
-| Guardian | tech | [Apple MacBook Pro M6 review: probably the last of its generation](https://www.theguardian.com/technology/2026/nov/16/apple-macbook-pro-m6-review-battery-laptop) | ✅ tech (99%) |  |
-| Guardian | tech | [160 questions, only one wrong: top scorer in South Korea tax exam admits AI cheating](https://www.theguardian.com/technology/2026/nov/15/ai-cheating-south-korea-college-entrance-exam) | ✅ tech (56%) | politics, business |
-| Guardian | entertainment | [The Nice Ones review – invasion of the sunny personality snatchers](https://www.theguardian.com/film/2026/nov/16/the-nice-ones-review-peter-stylianou) | ✅ entertainment (80%) | tech |
-| Guardian | entertainment | [‘Partly the movie’s fault I’m a writer at all’: why Wonder Boys is my feelgood movie](https://www.theguardian.com/film/2026/nov/16/wonder-boys-curtis-hanson-feelgood-movie) | ✅ entertainment (99%) |  |
-| Guardian | entertainment | [Accidents, emotional affairs and impromptu Leonard Cohen dancing - My Wife Cries review](https://www.theguardian.com/film/2026/nov/16/my-wife-cries-review-angela-schanelec) | ✅ entertainment (83%) | tech |
-| The Hindu | sport | [National archery championships: Railways’ Mrinal and Ruma turn giant-killers](https://www.thehindu.com/sport/national-archery-championships-railways-mrinal-and-ruma-turn-giant-killers/article71708014.ece) | ✅ sport (97%) |  |
-| The Hindu | sport | [Victoria Cross may score an encore](https://www.thehindu.com/sport/races/horse-racing/article71707873.ece) | ✅ sport (65%) | entertainment, business |
-| The Hindu | sport | [IND vs NZ fifth ODI: Bowlers step up to lift India to 22-run win over NZ](https://www.thehindu.com/sport/cricket/india-vs-new-zealand-fifth-odi-in-mount-maunganui-on-november-15/article71703996.ece) | ✅ sport (91%) |  |
-| The Hindu | business | [Andhra’s proposed Investment Protection Act seeks to shield investors from policy U-turns](https://www.thehindu.com/elections/andhra-pradesh-assembly/andhras-proposed-investment-protection-act-seeks-to-shield-investors-from-policy-u-turns/article71707378.ece) | ✅ business (78%) | politics |
-| The Hindu | business | [Lakshmi Venu seeks formal partition of assets of Venu Srinivasan branch of TVS family](https://www.thehindu.com/business/Industry/lakshmi-venu-seeks-formal-partition-of-assets-of-the-venu-srinivasan-branch-of-the-tvs-family/article71707438.ece) | ✅ business (92%) |  |
-| The Hindu | business | [Wholesale inflation surges to 12.29% in October, fuel and power prices lead rise](https://www.thehindu.com/business/Economy/wholesale-price-inflation-october-government-data/article71707046.ece) | ✅ business (94%) |  |
-| The Hindu | tech | [Jordan blocks Telegram app over national security concerns](https://www.thehindu.com/sci-tech/technology/jordan-blocks-telegram-app-over-national-security-concerns/article71707574.ece) | ✅ tech (77%) | politics |
-| The Hindu | tech | [UK regulator orders tougher action on child abuse material ahead of next year's social media ban](https://www.thehindu.com/sci-tech/technology/uk-regulator-orders-tougher-action-on-child-abuse-material-ahead-of-next-years-social-media-ban/article71707526.ece) | ✅ tech (99%) |  |
-| The Hindu | tech | [Chip tensions loom over Trump-Xi summit, as US and China push AI safety steps](https://www.thehindu.com/sci-tech/technology/chip-tensions-loom-over-trump-xi-summit-as-us-and-china-push-ai-safety-steps/article71707485.ece) | ✅ tech (52%) | business |
-| The Hindu | entertainment | [Pankaj Tripathi: Real love happens only after 30](https://www.thehindu.com/entertainment/movies/pankaj-tripathi-real-love-happens-only-after-30/article71707897.ece) | ✅ entertainment (92%) |  |
-| The Hindu | entertainment | [‘Parivarik ManuRanjan’ movie review: Pankaj Tripathi brings flavour to an undercooked family recipe](https://www.thehindu.com/entertainment/movies/parivarik-manuranjan-movie-review-pankaj-tripathi-brings-flavour-to-an-undercooked-family-recipe-aditi-rao-hydari-sony-liv/article71697224.ece) | ✅ entertainment (93%) |  |
-| The Hindu | entertainment | [Anurag Kashyap critiques Bollywood’s formula films, calls for institutional support for independent cinema](https://www.thehindu.com/news/national/telangana/anurag-kashyap-critiques-bollywoods-formula-films-calls-for-institutional-support-for-independent-cinema/article71702391.ece) | ✅ entertainment (81%) | business |
+| BBC | sport | [Man City contact Pro Ref over five incidents in Arsenal draw](https://www.bbc.co.uk/sport/football/articles/c68x019reje4o?at_medium=RSS&at_campaign=rss) | ✅ sport (100%) |  |
+| BBC | sport | [VAR-style manager challenges set for EFL Trophy trial](https://www.bbc.co.uk/sport/football/articles/cqj6lnnlj0w2o?at_medium=RSS&at_campaign=rss) | ✅ sport (100%) |  |
+| BBC | sport | [Tactics, January spending and financial fears as Man Utd face relegation fight](https://www.bbc.co.uk/sport/football/articles/c64gnwre1z9wo?at_medium=RSS&at_campaign=rss) | ❌ business (63%) | sport |
+| BBC | politics | [Burnham warns AI reaching a 'tipping point' as he calls for new safeguards](https://www.bbc.co.uk/news/articles/cmx28pdqp3r3o?at_medium=RSS&at_campaign=rss) | ❌ tech (99%) |  |
+| BBC | politics | [Nick Eardley: Burnham wants to lead on AI security - but agreement won't be easy](https://www.bbc.co.uk/news/articles/c8n501602qwzo?at_medium=RSS&at_campaign=rss) | ❌ tech (98%) |  |
+| BBC | politics | [Chancellor to advise households to consider fixing energy prices ahead of January increase](https://www.bbc.co.uk/news/articles/cm4gnp924ed8o?at_medium=RSS&at_campaign=rss) | ❌ business (99%) |  |
+| BBC | business | [Should I fix my energy bill? Four things to consider as prices soar](https://www.bbc.co.uk/news/articles/crm4rygl4m3o?at_medium=RSS&at_campaign=rss) | ✅ business (98%) |  |
+| BBC | business | [Chancellor to advise households to consider fixing energy prices ahead of January increase](https://www.bbc.co.uk/news/articles/cm4gnp924ed8o?at_medium=RSS&at_campaign=rss) | ✅ business (99%) |  |
+| BBC | business | [Three questions facing Nvidia's Jensen Huang as he appears before Congress](https://www.bbc.co.uk/news/articles/c6174w90yr4eo?at_medium=RSS&at_campaign=rss) | ✅ business (51%) | tech |
+| BBC | tech | [DWP cyber attack likely carried out using AI, says Burnham](https://www.bbc.co.uk/news/articles/cm0evxd9x850o?at_medium=RSS&at_campaign=rss) | ✅ tech (98%) |  |
+| BBC | tech | [Three questions facing Nvidia's Jensen Huang as he appears before Congress](https://www.bbc.co.uk/news/articles/c6174w90yr4eo?at_medium=RSS&at_campaign=rss) | ❌ business (51%) | tech |
+| BBC | tech | [Pensions and benefits services still down after 'cyber incident'](https://www.bbc.co.uk/news/articles/cm1wrgqyq4d8o?at_medium=RSS&at_campaign=rss) | ✅ tech (99%) |  |
+| BBC | entertainment | [BBC funding must be 'fair to everyone', PM says after licence fee speculation](https://www.bbc.co.uk/news/articles/c3ewv4nkw8dno?at_medium=RSS&at_campaign=rss) | ✅ entertainment (85%) |  |
+| BBC | entertainment | [PM says Channel 4 must 'listen carefully' to abuse victims over Huw Edwards film](https://www.bbc.co.uk/news/articles/c9ly4zz6vr22o?at_medium=RSS&at_campaign=rss) | ✅ entertainment (96%) |  |
+| BBC | entertainment | [Rihanna speaks about 'terrifying' drive-by shooting at her home for first time](https://www.bbc.co.uk/news/articles/cr0jxd6w5zevo?at_medium=RSS&at_campaign=rss) | ✅ entertainment (97%) |  |
+| Guardian | sport | [Nations Championship 2026 awards: from Dupont magic to the miracle of Cardiff](https://www.theguardian.com/sport/2026/nov/30/nations-championship-2026-awards-antoine-dupont-miracle-cardiff-rugby-union) | ✅ sport (100%) |  |
+| Guardian | sport | [Manchester City cheats verdict leaves feeling in squad that referees are doing them no favours](https://www.theguardian.com/football/2026/nov/30/manchester-city-feeling-in-squad-referees-no-favours-cheats-verdict-arsenal-premier-league) | ✅ sport (100%) |  |
+| Guardian | sport | [A World Cup walkover? Five big questions before England’s playoff against Ukraine - Suzanne Wrack](https://www.theguardian.com/football/2026/nov/30/england-women-world-cup-playoff-ukraine-qualifiers-sarina-wiegman-lionesses) | ✅ sport (100%) |  |
+| Guardian | politics | [Spelling and grammar tests for primary school leavers to be scrapped in England](https://www.theguardian.com/education/2026/nov/30/gcse-exam-time-cut-england-curriculum-education) | ✅ politics (94%) |  |
+| Guardian | politics | [Labour on collision course with unions as workers face real-terms pay cut next year](https://www.theguardian.com/society/2026/nov/30/labour-unions-public-sector-pay-real-terms-cut) | ❌ business (76%) | politics |
+| Guardian | politics | [Burnham calls for global action on AI to avoid ‘significant harm’](https://www.theguardian.com/politics/2026/nov/30/andy-burnham-global-action-ai-avoid-significant-harm) | ❌ tech (99%) |  |
+| Guardian | business | [Anthropic to announce it has cracked advanced data protection encryption](https://www.theguardian.com/technology/2026/nov/30/anthropic-to-announce-it-has-cracked-encryption-designed-to-protect-against-quantum-computers) | ❌ tech (100%) |  |
+| Guardian | business | [Scottish Mortgage manager warns over ‘fraudulent’ claims it is in liquidation](https://www.theguardian.com/business/2026/nov/30/baillie-gifford-scottish-mortgage-investment-trust-false-claims-baillie-gifford) | ✅ business (96%) |  |
+| Guardian | business | [Burnham calls for global action on AI to avoid ‘significant harm’](https://www.theguardian.com/politics/2026/nov/30/andy-burnham-global-action-ai-avoid-significant-harm) | ❌ tech (99%) |  |
+| Guardian | tech | [Burnham calls for global action on AI to avoid ‘significant harm’](https://www.theguardian.com/politics/2026/nov/30/andy-burnham-global-action-ai-avoid-significant-harm) | ✅ tech (99%) |  |
+| Guardian | tech | [Benefits recipients warned about fraud risk amid DWP hack](https://www.theguardian.com/society/2026/nov/30/benefits-recipients-warned-about-risk-amid-dwp-hack) | ✅ tech (95%) |  |
+| Guardian | tech | [Nvidia’s Jensen Huang to face House questioning after affair with alleged Chinese spy](https://www.theguardian.com/technology/2026/nov/30/nvidia-jensen-huang-house-panels) | ✅ tech (47%) | politics, business |
+| Guardian | entertainment | [David Mitchell would be perfect as Q – if Roger Moore were still James Bond](https://www.theguardian.com/film/2026/nov/30/david-mitchell-would-be-perfect-as-q-if-roger-moore-were-still-james-bond) | ✅ entertainment (100%) |  |
+| Guardian | entertainment | [Post your questions for Toby Stephens](https://www.theguardian.com/film/2026/nov/30/post-your-questions-for-toby-stephens) | ✅ entertainment (100%) |  |
+| Guardian | entertainment | [DreamQuil review – Elizabeth Banks and John C Reilly lead line is Stepford Wives-ish domestic-robot satire](https://www.theguardian.com/film/2026/nov/30/dreamquil-review-elizabeth-banks-and-john-c-reilly-lead-line-is-stepford-wives-ish-domestic-robot-satire) | ❌ tech (58%) | entertainment |
+| The Hindu | sport | [Padikkal has worked hard to improve his technique: Kotak](https://www.thehindu.com/sport/cricket/padikkal-has-worked-hard-to-improve-his-technique-kotak/article71761384.ece) | ✅ sport (80%) | business |
+| The Hindu | sport | [World chess championship: Sindarov doubles the trouble for Gukesh](https://www.thehindu.com/sport/world-chess-championship-sindarov-doubles-the-trouble-for-gukesh/article71762675.ece) | ✅ sport (98%) |  |
+| The Hindu | sport | [PWL auction: UP Dominators buys Sujeet for a record fee of ₹67 lakh](https://www.thehindu.com/sport/pwl-up-dominators-buys-sujeet-for-a-record-fee-of-67-lakh/article71762296.ece) | ❌ business (59%) | sport |
+| The Hindu | business | [Tata Sons Board clears listing plan, rejects Noel Tata’s restructuring proposal](https://www.thehindu.com/business/tata-sons-board-clears-listing-plan-rejects-noel-tatas-restructuring-proposal/article71761925.ece) | ✅ business (76%) | politics |
+| The Hindu | business | [India’s 5G users to cross 1.2 bn by 2032 as data usage soars: Ericsson](https://www.thehindu.com/business/indias-5g-users-to-cross-12-bn-by-2032-as-data-usage-soars-ericsson/article71761449.ece) | ❌ tech (99%) |  |
+| The Hindu | business | [BPCL’s ₹1.27-lakh cr. Andhra refinery to produce 5.4 MT of fuels, 3.4 MT of petrochemicals](https://www.thehindu.com/business/Industry/bpcls-127-lakh-cr-andhra-refinery-to-produce-54-mt-of-fuels-34-mt-of-petrochemicals/article71762385.ece) | ✅ business (97%) |  |
+| The Hindu | tech | [Oura Ring 5 brings smaller, smarter health insights that complement care, says Jason Russell](https://www.thehindu.com/sci-tech/technology/oura-ring-5-smaller-smarter-health-insights-that-complement-care/article71759955.ece) | ✅ tech (67%) | business |
+| The Hindu | tech | [Taiwan's Gigabyte traces AI servers reportedly found in China to Malaysian customer](https://www.thehindu.com/sci-tech/technology/taiwans-gigabyte-traces-ai-servers-reportedly-found-in-china-to-malaysian-customer/article71760049.ece) | ✅ tech (83%) | business |
+| The Hindu | tech | [Smartphone prices surged around 17% in last 12 months, laptops and tablets rose 13.5% and 13.3%](https://www.thehindu.com/sci-tech/technology/smartphone-prices-surged-around-17-in-last-12-months-laptops-and-tablets-rose-135-and-133/article71753854.ece) | ✅ tech (95%) |  |
+| The Hindu | entertainment | [‘Wings of Water’ by Sohan Lal zooms in on the indigenous Kuttanad duck and the need to save them](https://www.thehindu.com/entertainment/movies/sohan-lal-new-documentary-kuttand-duck/article71760272.ece) | ✅ entertainment (79%) | business |
+| The Hindu | entertainment | [The eighth edition of Abhivyakti City Arts Project to kick off in Ahmedabad](https://www.thehindu.com/entertainment/art/the-eighth-edition-of-abhivyakti-city-arts-project-to-kick-off-in-ahmedabad/article71745928.ece) | ✅ entertainment (57%) | business |
+| The Hindu | entertainment | [Abhinav Gomatam: We never treated ‘ENE Repeat’ like a cash cow](https://www.thehindu.com/entertainment/movies/abhinav-gomatam-we-never-treated-ene-repeat-like-a-cash-cow/article71760458.ece) | ✅ entertainment (100%) |  |
 
 ## Edge cases
 
@@ -66,21 +66,21 @@ Run on 16 November 2026 against https://news-classifier.assetdesk-archive-202610
 | Empty text | ✅ 422 | 422 | Please paste a news article first. |
 | Only spaces and newlines | ✅ 422 | 422 | Please paste a news article first. |
 | 19 words (one short) | ✅ 422 | 422 | The text is too short (19 words). Paste at least 20 words of an article. |
-| Exactly 20 words | ✅ 200 | 200 | sport (99%) |
+| Exactly 20 words | ✅ 200 | 200 | sport (100%) |
 | Headline only, short | ✅ 422 | 422 | The text is too short (3 words). Paste at least 20 words of an article. |
-| Very long article (truncated to 512 tokens) | ✅ 200 | 200 | sport (98%), truncated |
+| Very long article (truncated to 512 tokens) | ✅ 200 | 200 | sport (100%), truncated |
 | Over 50,000 characters | ✅ 413 | 413 | The article is too long. Paste at most 50,000 characters. |
-| ALL CAPS | ✅ 200 | 200 | sport (99%) |
-| No punctuation, lowercase | ✅ 200 | 200 | sport (98%) |
-| Emoji and symbols | ✅ 200 | 200 | sport (99%) |
-| Pasted HTML | ✅ 200 | 200 | sport (98%) |
-| Hindi (non-English) | ✅ 200 | 200 | entertainment (30%), related: business, sport, politics, tech |
-| Mixed topic: politics + business | ✅ 200 | 200 | politics (68%), related: business |
-| Not news: a recipe | ✅ 200 | 200 | business (66%), related: sport |
-| Gibberish | ✅ 200 | 200 | tech (54%), related: business, entertainment, sport |
-| Numbers only | ✅ 200 | 200 | sport (31%), related: business, entertainment, politics, tech |
+| ALL CAPS | ✅ 200 | 200 | sport (100%) |
+| No punctuation, lowercase | ✅ 200 | 200 | sport (100%) |
+| Emoji and symbols | ✅ 200 | 200 | sport (100%) |
+| Pasted HTML | ✅ 200 | 200 | sport (99%) |
+| Hindi (non-English) | ✅ 200 | 200 | politics (45%), related: business, entertainment, sport |
+| Mixed topic: politics + business | ✅ 200 | 200 | politics (76%), related: business |
+| Not news: a recipe | ✅ 200 | 200 | business (72%), related: entertainment, sport |
+| Gibberish | ✅ 200 | 200 | tech (54%), related: business, entertainment, sport, politics |
+| Numbers only | ✅ 200 | 200 | sport (47%), related: business, entertainment, politics |
 | One word repeated | ✅ 200 | 200 | sport (99%) |
-| Prompt injection text | ✅ 200 | 200 | sport (98%) |
-| JSON-breaking characters | ✅ 200 | 200 | sport (99%) |
+| Prompt injection text | ✅ 200 | 200 | sport (100%) |
+| JSON-breaking characters | ✅ 200 | 200 | sport (100%) |
 | GET on /predict | ✅ 405 | 405 |  |
 | 300 KB raw upload | ✅ 413 | 413 |  |
