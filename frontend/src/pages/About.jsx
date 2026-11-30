@@ -70,7 +70,7 @@ export default function About() {
 
       <section className="grid gap-6 md:grid-cols-2">
         <Card emoji="📚" title="What it learned from">
-          <p>Two datasets, <b>12,104 articles</b> in total:</p>
+          <p>Three sources, <b>31,653 articles</b> in total:</p>
           <ul className="mt-3 space-y-3">
             <li className="rounded-xl border-2 border-ink/15 bg-paper/60 p-3">
               <b>📻 BBC News</b> (Greene &amp; Cunningham, 2006)
@@ -78,10 +78,14 @@ export default function About() {
             </li>
             <li className="rounded-xl border-2 border-ink/15 bg-paper/60 p-3">
               <b>📱 HuffPost News Category</b> (Misra, 2022)
-              <span className="block text-ink/70">10,000 headlines + summaries from 2012–22, so it knows modern topics</span>
+              <span className="block text-ink/70">22,049 headlines + summaries from 2012–22, so it knows modern topics</span>
+            </li>
+            <li className="rounded-xl border-2 border-ink/15 bg-paper/60 p-3">
+              <b>📰 BBC News 2017–25</b> (Li et al., 2024)
+              <span className="block text-ink/70">7,500 recent full articles, so it reads long modern stories well</span>
             </li>
           </ul>
-          <p className="mt-3">Each was split 80% to learn from, 10% to pick the best version, 10% for the final exam.</p>
+          <p className="mt-3">Each was split 80% to learn from, 10% to pick the best version, 10% for the final exam (the extra HuffPost items are only used for learning).</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {Object.entries(CATEGORIES).map(([key, item]) => (
               <span key={key} className={`chip py-0.5 text-xs ${item.tint}`}>{item.emoji} {item.name}</span>
@@ -107,7 +111,7 @@ export default function About() {
         </Card>
         <Card emoji="⚠️" title="What it’s not great at">
           <ul className="space-y-2">
-            <li>🗓️ Newest training news is from 2022, so newer events and names may confuse it.</li>
+            <li>🗓️ Newest training news is from mid-2025, so newer events and names may confuse it.</li>
             <li>🎭 One label per article, even when a story is about two things (it shows “also related” to help).</li>
             <li>🧪 Only five categories, so a science or health story gets squeezed into the closest one.</li>
             <li>📏 DistilBERT reads only the first 512 tokens (~380 words) of very long articles.</li>

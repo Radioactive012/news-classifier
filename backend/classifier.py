@@ -29,6 +29,17 @@ MODEL_NAMES = {
 # A second category is shown as "also related" when it gets at least this share.
 RELATED_THRESHOLD = 0.08
 
+# How much the combined model trusts DistilBERT (the rest goes to TF-IDF).
+# training/evaluate.py picks it on the validation split and saves it here.
+METRICS_PATH = ROOT / "reports" / "metrics.json"
+
+
+def load_bert_weight() -> float:
+    try:
+        return float(json.loads(METRICS_PATH.read_text(encoding="utf-8"))["combined"]["bert_weight"])
+    except (OSError, KeyError, ValueError):
+        return 0.5  # an even mix
+
 
 # The tokenizer would otherwise start its own pool of threads.
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -58,6 +69,7 @@ class Classifier:
         self._vocabulary = None
         self.max_length = 256
         self.labels: list[str] = []
+        self.bert_weight = load_bert_weight()
         self.load()
 
     def load(self) -> None:
@@ -119,13 +131,14 @@ class Classifier:
         elif model == "baseline":
             probabilities = self._predict_baseline(text)
         else:
-            # Combined: average the two models' probabilities. DistilBERT is
-            # very confident (it was trained on single-topic articles), while
-            # TF-IDF spreads its scores more, so the average gives a fairer
-            # picture for articles that touch on two topics.
+            # Combined: a weighted average of the two models' probabilities.
+            # DistilBERT is very confident (it was trained on single-topic
+            # articles), while TF-IDF spreads its scores more, so the mix gives
+            # a fairer picture for articles that touch on two topics.
             bert, truncated = self._predict_bert(text)
             tfidf = self._predict_baseline(text)
-            probabilities = {label: (bert[label] + tfidf[label]) / 2 for label in self.labels}
+            w = self.bert_weight
+            probabilities = {label: w * bert[label] + (1 - w) * tfidf[label] for label in self.labels}
 
         category = max(probabilities, key=probabilities.get)
         related = [label for label, p in sorted(probabilities.items(), key=lambda kv: -kv[1])

@@ -35,6 +35,33 @@ HUFFPOST_LABELS = {
     "TECH": "tech",
 }
 HUFFPOST_PER_CATEGORY = 2000  # tech only has about 2,000, so every category gets the same
+# Version 3: HuffPost has far more than 2,000 items for most categories
+# (35,000 politics), so up to this many per category go into TRAINING ONLY.
+# Validation and test stay exactly as in version 2, so scores stay comparable.
+# Training then uses class weights so the smaller categories still count fully.
+HUFFPOST_MAX_TRAIN_PER_CATEGORY = 5000
+
+# BBC News 2017-25 (RealTimeData monthly collection, Li et al., AAAI 2024):
+# recent FULL articles, so the model also learns modern long-form news. Pinned
+# to one fixed version of the dataset so the download is always the same. No
+# licence is stated; used here for academic research only, not redistributed.
+RECENT_REPO = "RealTimeData/bbc_news_alltime"
+RECENT_REVISION = "8dd1ecdc92ac43f9c04a3da3e945537dbb08179b"
+RECENT_DIR = DATA_DIR / "bbc_recent"
+RECENT_PER_CATEGORY = 1500
+# The BBC's own section names that match our categories. Sport is taken from
+# the link instead (bbc.co.uk/sport/...), because it has dozens of sections.
+RECENT_SECTIONS = {
+    "Business": "business",
+    "UK Politics": "politics",
+    "Politics": "politics",
+    "Scotland politics": "politics",
+    "Wales politics": "politics",
+    "Election 2019": "politics",
+    "Entertainment & Arts": "entertainment",
+    "Technology": "tech",
+}
+RECENT_MIN_WORDS = 80  # skips picture galleries and video pages
 
 
 def download(url: str, path: Path, sha256: str) -> None:
@@ -63,7 +90,8 @@ def load_articles() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def load_huffpost() -> pd.DataFrame:
+def load_huffpost() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Returns (balanced sample, extra training items)."""
     HUFFPOST_PATH.parent.mkdir(parents=True, exist_ok=True)
     download(HUFFPOST_URL, HUFFPOST_PATH, HUFFPOST_SHA256)
     rows = pd.read_json(HUFFPOST_PATH, lines=True)
@@ -72,7 +100,37 @@ def load_huffpost() -> pd.DataFrame:
     rows["text"] = rows["headline"].str.strip() + ". " + rows["short_description"].str.strip()
     rows["label"] = rows["category"].map(HUFFPOST_LABELS)
     # The same number of articles per category, picked at random (but repeatably).
-    rows = rows.groupby("label").sample(n=HUFFPOST_PER_CATEGORY, random_state=SEED)
+    balanced = rows.groupby("label").sample(n=HUFFPOST_PER_CATEGORY, random_state=SEED)
+    rest = rows.drop(balanced.index)
+    extra_per_label = HUFFPOST_MAX_TRAIN_PER_CATEGORY - HUFFPOST_PER_CATEGORY
+    extra = pd.concat(part.sample(n=min(len(part), extra_per_label), random_state=SEED)
+                      for _, part in rest.groupby("label"))
+    return balanced[["text", "label"]], extra[["text", "label"]]
+
+
+def load_recent_bbc() -> pd.DataFrame:
+    """BBC articles from 2017-25, labelled by the section the BBC filed them under."""
+    RECENT_DIR.mkdir(parents=True, exist_ok=True)
+    api = f"https://huggingface.co/api/datasets/{RECENT_REPO}/revision/{RECENT_REVISION}"
+    with urlopen(api, timeout=60) as response:
+        files = [f["rfilename"] for f in json.load(response)["siblings"] if f["rfilename"].endswith(".parquet")]
+    frames = []
+    for name in sorted(files):
+        path = RECENT_DIR / (name.split("/")[0] + ".parquet")  # one file per month, e.g. 2024-06.parquet
+        if not path.exists():
+            with urlopen(f"https://huggingface.co/datasets/{RECENT_REPO}/resolve/{RECENT_REVISION}/{name}", timeout=120) as response:
+                path.write_bytes(response.read())
+        frames.append(pd.read_parquet(path, columns=["title", "section", "content", "link"]))
+    rows = pd.concat(frames, ignore_index=True)
+    rows["label"] = rows["section"].map(RECENT_SECTIONS)
+    rows.loc[rows["link"].str.contains("/sport/", na=False), "label"] = "sport"
+    rows = rows[rows["label"].notna() & ~rows["link"].str.contains("/videos/|/live/|/av/", na=False)]
+    rows["text"] = (rows["title"].fillna("") + ". " + rows["content"].fillna("")).str.replace(r"\s+", " ", regex=True).str.strip()
+    rows = rows[rows["content"].fillna("").str.split().str.len() >= RECENT_MIN_WORDS]
+    rows = rows.drop_duplicates(subset="title")
+    rows = rows[~rows["text"].map(dedup_key).duplicated()]
+    rows = pd.concat(part.sample(n=min(len(part), RECENT_PER_CATEGORY), random_state=SEED)
+                     for _, part in rows.groupby("label"))
     return rows[["text", "label"]]
 
 
@@ -99,16 +157,24 @@ def main() -> None:
     bbc = bbc[~bbc["text"].map(dedup_key).duplicated()]
     print(f"BBC News 2004-05: {raw_count} articles, {len(bbc)} after removing duplicates")
 
-    huffpost = load_huffpost()
-    huffpost["text"] = huffpost["text"].str.replace(r"\s+", " ", regex=True).str.strip()
-    print(f"HuffPost 2012-22: {len(huffpost)} articles ({HUFFPOST_PER_CATEGORY} per category)")
+    huffpost, huffpost_extra = load_huffpost()
+    for frame in (huffpost, huffpost_extra):
+        frame["text"] = frame["text"].str.replace(r"\s+", " ", regex=True).str.strip()
+    print(f"HuffPost 2012-22: {len(huffpost)} articles ({HUFFPOST_PER_CATEGORY} per category) "
+          f"+ {len(huffpost_extra)} extra for training")
 
-    # Each source is split on its own, so both appear in train, validation and
-    # test in the same proportions. The BBC split is the same as before.
+    recent = load_recent_bbc()
+    print(f"BBC News 2017-25: {len(recent)} articles (up to {RECENT_PER_CATEGORY} per category)")
+    print(recent["label"].value_counts().to_string())
+
+    # Each source is split on its own, so all appear in train, validation and
+    # test in the same proportions. The BBC 2004-05 and HuffPost splits are the
+    # same as in version 2; the extra HuffPost items only go into training.
     splits = {"train": [], "val": [], "test": []}
-    for source, frame in (("bbc", bbc), ("huffpost", huffpost)):
+    for source, frame in (("bbc", bbc), ("huffpost", huffpost), ("bbc_recent", recent)):
         for name, part in zip(splits, split(frame)):
             splits[name].append(part.assign(source=source))
+    splits["train"].append(huffpost_extra.assign(source="huffpost"))
 
     labels = sorted(bbc["label"].unique())
     for name, parts in splits.items():

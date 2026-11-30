@@ -11,3 +11,4 @@ frontend/dist/
 reports/*.log
 /models_v1/
 .wrangler/
+/backup_v2/

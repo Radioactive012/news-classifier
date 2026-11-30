@@ -20,10 +20,13 @@ def main() -> None:
     test = pd.read_csv(DATA_DIR / "test.csv")
 
     model = make_pipeline(
-        # min_df=2 drops word pairs seen in only one article, which keeps the
-        # saved model small without hurting accuracy.
-        TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True, min_df=2),
-        LogisticRegression(random_state=SEED, max_iter=1000, C=10),
+        # min_df=5 drops words and word pairs seen in fewer than 5 articles.
+        # With 27,000 training articles, min_df=2 kept 324,000 of them; min_df=5
+        # keeps 73,000 with almost the same validation accuracy (92.2% vs 92.3%
+        # combined), so the model still fits the online server's 512 MB memory.
+        TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True, min_df=5),
+        # class_weight="balanced": the smaller tech category counts as much as the rest.
+        LogisticRegression(random_state=SEED, max_iter=1000, C=10, class_weight="balanced"),
     )
     model.fit(train["text"], train["label"])
     if list(model.classes_) != labels:

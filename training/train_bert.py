@@ -26,7 +26,7 @@ MAX_LENGTH = 512  # tokens (the most DistilBERT can read); covers most whole art
 # HuffPost items are a headline plus one sentence, so 128 tokens is plenty.
 # Batching each source separately keeps short texts from being padded to 512,
 # which makes training more than twice as fast.
-SOURCE_MAX_LENGTH = {"bbc": MAX_LENGTH, "huffpost": 128}
+SOURCE_MAX_LENGTH = {"bbc": MAX_LENGTH, "bbc_recent": MAX_LENGTH, "huffpost": 128}
 BATCH_SIZE = 16
 EPOCHS = 3
 LEARNING_RATE = 3e-5
@@ -97,6 +97,14 @@ def main() -> None:
         val_loaders[source] = DataLoader(part, batch_size=BATCH_SIZE * 2)
     steps_per_epoch = sum(len(loader) for loader in train_loaders)
 
+    # Class weights: tech has about half as many training articles as the other
+    # categories, so each tech mistake counts about twice as much. Without this
+    # the network would lean towards the bigger categories.
+    counts = train_frame["label"].value_counts()
+    class_weights = torch.tensor([len(train_frame) / (len(labels) * counts[label]) for label in labels],
+                                 dtype=torch.float32, device=device)
+    print("Class weights:", {label: round(w, 2) for label, w in zip(labels, class_weights.tolist())})
+
     # AdamW optimiser; the learning rate warms up for the first 10% of steps
     # and then falls linearly to zero, the standard recipe for fine-tuning BERT.
     optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=0.01)
@@ -120,18 +128,15 @@ def main() -> None:
         batches = [batch for loader in train_loaders for batch in loader]
         random.shuffle(batches)
         for step, (input_ids, attention_mask, targets) in enumerate(batches, start=1):
-            # Passing labels makes the model return the cross-entropy loss.
-            output = model(
-                input_ids=input_ids.to(device),
-                attention_mask=attention_mask.to(device),
-                labels=targets.to(device),
-            )
-            output.loss.backward()
+            logits = model(input_ids=input_ids.to(device), attention_mask=attention_mask.to(device)).logits
+            # Cross-entropy loss: big when the network is confidently wrong.
+            loss = torch.nn.functional.cross_entropy(logits, targets.to(device), weight=class_weights)
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             scheduler.step()
             optimizer.zero_grad()
-            running_loss += output.loss.item()
+            running_loss += loss.item()
             if step % 50 == 0 or step == steps_per_epoch:
                 print(f"  epoch {epoch} step {step}/{steps_per_epoch} loss {running_loss / step:.4f}", flush=True)
 
@@ -143,7 +148,7 @@ def main() -> None:
         history.append({"epoch": epoch, "train_loss": train_loss, "val_accuracy": val_accuracy,
                         "val_by_source": by_source, "seconds": seconds})
         print(f"Epoch {epoch}: train loss {train_loss:.4f}, validation accuracy {val_accuracy:.2%} "
-              f"(BBC {by_source['bbc']:.2%}, HuffPost {by_source['huffpost']:.2%}), {seconds:.0f}s")
+              + "(" + ", ".join(f"{s} {a:.2%}" for s, a in by_source.items()) + f"), {seconds:.0f}s")
 
         if val_accuracy > best_val:
             best_val = val_accuracy
@@ -155,6 +160,7 @@ def main() -> None:
         "base_model": BASE_MODEL,
         "max_length": MAX_LENGTH,
         "batch_size": BATCH_SIZE,
+        "class_weights": dict(zip(labels, class_weights.tolist())),
         "epochs": EPOCHS,
         "learning_rate": LEARNING_RATE,
         "device": str(device),

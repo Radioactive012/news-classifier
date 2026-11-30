@@ -17,10 +17,10 @@ from pathlib import Path
 from urllib.request import urlopen
 
 REPO = "Radioactive012/news-classifier-models"
-REVISION = "820f91ca71e616772b1a9e480d01541f2e5de920"
+REVISION = "147b6b67323d320750730ad8c35b407da3584df7"
 FILES = {
-    "baseline.joblib": "0d13977f54fd1b18ec8f5bd6e386c2ca0b9feafb2317073512eb3b7046e0f73d",
-    "distilbert_onnx/model.onnx": "2d8e4d10923e16385254a7a5f6469a285fae83d9143eb3ea616eb926100198b5",
+    "baseline.joblib": "9c415ddee7f944187d93a418e10b7428da59e5782f633550a5b89d26a86cb58f",
+    "distilbert_onnx/model.onnx": "eaa17f6a5af8fee3ca82ef7b45ab65c51b93d454db8c3b599c31ffa786e58eb8",
     "distilbert_onnx/tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
     "distilbert_onnx/labels.json": "dd2998e63ac36beb2c01c2fe3dbac0ca890742bf9c3fb58f21f9410866058113",
 }

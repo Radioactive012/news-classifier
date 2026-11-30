@@ -52,14 +52,30 @@ def main() -> None:
     save_results("distilbert", "DistilBERT (fine-tuned)", test["label"],
                  [labels[i] for i in bert.argmax(axis=1)], labels, test["source"].tolist(), {"training": training})
 
-    # Combined model: the average of DistilBERT's and the baseline's
-    # probabilities. This is what the web app uses by default.
+    # Combined model: a weighted average of DistilBERT's and the baseline's
+    # probabilities. This is what the web app uses. The weight is chosen on the
+    # VALIDATION split (never the test split): try 0%, 5%, ... 100% DistilBERT
+    # and keep the one with the best validation accuracy.
     baseline = joblib.load(MODEL_DIR / "baseline.joblib")
-    combined = (bert + baseline.predict_proba(test["text"])) / 2
+    val = pd.read_csv(DATA_DIR / "val.csv")
+    val_bert = predict_proba(val["text"].tolist(), tokenizer, model, device)
+    val_tfidf = baseline.predict_proba(val["text"])
+    val_truth = val["label"].map({label: i for i, label in enumerate(labels)}).to_numpy()
+    scores = {}
+    for step in range(21):
+        weight = step / 20
+        mixed = weight * val_bert + (1 - weight) * val_tfidf
+        scores[weight] = float((mixed.argmax(axis=1) == val_truth).mean())
+    # Best validation accuracy; on a tie, the weight closest to an even 50/50 mix.
+    bert_weight = max(scores, key=lambda w: (round(scores[w], 6), -abs(w - 0.5)))
+    print(f"\nBest mix on validation: {bert_weight:.0%} DistilBERT + {1 - bert_weight:.0%} TF-IDF "
+          f"({scores[bert_weight]:.2%}; an even 50/50 mix scores {scores[0.5]:.2%})")
+
+    combined = bert_weight * bert + (1 - bert_weight) * baseline.predict_proba(test["text"])
     print("\n== Combined (DistilBERT + TF-IDF) ==")
     save_results("combined", "DistilBERT + TF-IDF (combined)", test["label"],
-                 [labels[i] for i in combined.argmax(axis=1)], labels, test["source"].tolist())
-
+                 [labels[i] for i in combined.argmax(axis=1)], labels, test["source"].tolist(),
+                 {"bert_weight": bert_weight, "val_accuracy_by_weight": scores})
 
 if __name__ == "__main__":
     main()

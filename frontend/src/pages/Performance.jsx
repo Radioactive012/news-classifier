@@ -3,7 +3,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { getMetrics } from '../api.js'
 import { category, percent } from '../categories.js'
 
-const SOURCES = { bbc: '📻 BBC 2004–05', huffpost: '📱 HuffPost 2012–22' }
+const SOURCES = { bbc: '📻 BBC 2004–05', huffpost: '📱 HuffPost 2012–22', bbc_recent: '📰 BBC 2017–25' }
 
 // Version 1 was trained on BBC articles only. These are its scores on the same
 // HuffPost test set (from evaluating the backed-up v1 models, see reports/REPORT.md).
@@ -47,8 +47,8 @@ export default function Performance() {
         <p className="label mb-3">📊 The report card</p>
         <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">How good is the AI?</h1>
         <p className="mt-4 text-lg text-ink/70 text-pretty">
-          The AI sat an exam of <b>{main.test_size.toLocaleString()} articles it had never seen</b>, from 2004–05 BBC News
-          and 2012–22 HuffPost.
+          The AI sat an exam of <b>{main.test_size.toLocaleString()} articles it had never seen</b>, from BBC News
+          (2004–05 and 2017–25) and HuffPost (2012–22).
         </p>
       </section>
 
@@ -178,7 +178,7 @@ function SummaryCard({ data }) {
         accuracy · <b className="text-ink">{correct.toLocaleString()}</b> of {data.test_size.toLocaleString()} articles sorted correctly
       </p>
       {data.by_source && Object.keys(data.by_source).length > 0 && (
-        <dl className="mt-6 grid gap-4 border-t-2 border-ink/15 pt-4 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid gap-4 border-t-2 border-ink/15 pt-4 text-sm sm:grid-cols-3">
           {Object.entries(data.by_source).map(([source, result]) => (
             <div key={source}>
               <div className="flex justify-between">
@@ -209,7 +209,7 @@ function GlowUp({ metrics }) {
           <p className="text-xs font-bold uppercase tracking-widest text-sun">✨ The glow-up</p>
           <h2 className="mt-2 font-display text-3xl leading-tight font-extrabold">Old news made the AI clueless about today.</h2>
           <p className="mt-3 text-white/75 text-pretty">
-            Version 1 only studied BBC articles from 2004. It had never heard of Instagram or Netflix. Adding 10,000 modern
+            Version 1 only studied BBC articles from 2004. It had never heard of Instagram or Netflix. Adding modern
             HuffPost stories fixed that.
           </p>
         </div>
