@@ -74,6 +74,21 @@ The website uses **both, mixed together** (60% DistilBERT, 40% TF-IDF). That com
 | Edge cases handled correctly | **21 / 21** |
 | Automated tests | 17, all passing |
 
+### What's new in version 3 (1 December 2026)
+
+The model was improved after testing on real 2026 news showed long modern articles were its weak spot.
+
+| Change | Why | Effect |
+|---|---|---|
+| Added 7,500 recent full BBC articles (2017–25) | The only full-length articles it knew were from 2004–05 | Recent BBC news: **87.6% → 94.4%** |
+| Used 12,049 more HuffPost items, with class weights | We had used only 2,000 per category; tech has fewer, so weights keep it fair | HuffPost: **87.9% → 89.2%** |
+| Tuned the DistilBERT/TF-IDF mix on the validation set | 50/50 was a guess | **60/40** scored best |
+| Kept the TF-IDF model small (`min_df=5`) | The bigger model risked crashing the free 512 MB server | 4.7 MB, same memory as before |
+
+**Overall:** 89.8% → 90.8% on the same 1,211 test articles as before, and **92.2%** on the new 1,961-article test set. The test articles from version 2 were kept unchanged, so the comparison is fair. A bigger model (RoBERTa/DeBERTa) was considered and skipped: it would not fit the free server.
+
+> **Viva line:** "Testing on real news showed where the model was weak, so I added recent full-length articles and more data, chose the model mix on the validation set, and checked the new model still fits the free server. Accuracy on recent news went from 88% to 94%."
+
 ---
 
 ## 2. How it meets the milestone document
