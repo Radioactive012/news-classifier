@@ -148,7 +148,7 @@ function WhyThisModel({ metrics }) {
         ))}
       </div>
       <p className="mt-4 text-xs text-ink/60 text-pretty">
-        Averaging the two gives the best accuracy and more honest confidence on stories that mix topics.
+        Mixing the two (60% DistilBERT, 40% TF-IDF) gives the best accuracy and more honest confidence on stories that mix topics.
       </p>
     </div>
   )
@@ -178,11 +178,11 @@ function SummaryCard({ data }) {
         accuracy · <b className="text-ink">{correct.toLocaleString()}</b> of {data.test_size.toLocaleString()} articles sorted correctly
       </p>
       {data.by_source && Object.keys(data.by_source).length > 0 && (
-        <dl className="mt-6 grid gap-4 border-t-2 border-ink/15 pt-4 text-sm sm:grid-cols-3">
+        <dl className="mt-6 grid gap-x-5 gap-y-4 border-t-2 border-ink/15 pt-4 text-xs sm:grid-cols-3">
           {Object.entries(data.by_source).map(([source, result]) => (
             <div key={source}>
               <div className="flex justify-between">
-                <dt className="font-semibold">{SOURCES[source] ?? source}</dt>
+                <dt className="whitespace-nowrap font-semibold">{SOURCES[source] ?? source}</dt>
                 <dd className="font-bold tabular-nums">{percent(result.accuracy)}</dd>
               </div>
               <div className="mt-1 h-2.5 overflow-hidden rounded-full border-2 border-ink bg-white">

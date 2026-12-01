@@ -61,14 +61,14 @@ It also shows **how sure** it is (for example "Politics 99%"), a bar for every c
 1. **TF-IDF + Logistic Regression:** a classic machine-learning model that counts words.
 2. **DistilBERT:** a pre-trained Transformer neural network that we fine-tuned on news.
 
-The website uses **both, mixed together** (60% DistilBERT, 40% TF-IDF). That combination scored best: **92.2% accuracy** on 1,961 test articles it had never seen.
+The website uses **both, mixed together** (60% DistilBERT, 40% TF-IDF). That combination scored best: **92.1% accuracy** on 1,961 test articles it had never seen.
 
 **Key numbers to remember:**
 
 | What | Number |
 |---|---|
 | Training data | 31,653 articles (BBC 2004–05: 2,104 · HuffPost: 22,049 · BBC 2017–25: 7,500) |
-| Final accuracy (combined model) | **92.2%** (macro F1 92.1%) |
+| Final accuracy (combined model) | **92.1%** (macro F1 92.1%) |
 | DistilBERT alone / TF-IDF alone | 91.6% / 88.3% |
 | Real articles from Nov–Dec 2026 (BBC, Guardian, The Hindu) | **35 / 42** (16 Nov) and **30 / 42** (1 Dec, a day full of AI-policy stories) |
 | Edge cases handled correctly | **21 / 21** |
@@ -85,7 +85,7 @@ The model was improved after testing on real 2026 news showed long modern articl
 | Tuned the DistilBERT/TF-IDF mix on the validation set | 50/50 was a guess | **60/40** scored best |
 | Kept the TF-IDF model small (`min_df=5`) | The bigger model risked crashing the free 512 MB server | 4.7 MB, same memory as before |
 
-**Overall:** 89.8% → 90.8% on the same 1,211 test articles as before, and **92.2%** on the new 1,961-article test set. The test articles from version 2 were kept unchanged, so the comparison is fair. A bigger model (RoBERTa/DeBERTa) was considered and skipped: it would not fit the free server.
+**Overall:** 89.8% → 90.8% on the same 1,211 test articles as before, and **92.1%** on the new 1,961-article test set. The test articles from version 2 were kept unchanged, so the comparison is fair. A bigger model (RoBERTa/DeBERTa) was considered and skipped: it would not fit the free server.
 
 > **Viva line:** "Testing on real news showed where the model was weak, so I added recent full-length articles and more data, chose the model mix on the validation set, and checked the new model still fits the free server. Accuracy on recent news went from 88% to 94%."
 
@@ -355,7 +355,7 @@ combined = 0.6 × DistilBERT probabilities + 0.4 × TF-IDF probabilities
 | Version 2 DistilBERT | 90.1% | 9.1% |
 | **Version 2 combined** | **66.7%** | **30.8%** |
 
-Accuracy went **up** (DistilBERT alone 91.6% → combined 92.2%), and the site can now show **"Also related"** topics: any other category scoring **8% or more**.
+Accuracy went **up** (DistilBERT alone 91.6% → combined 92.1%), and the site can now show **"Also related"** topics: any other category scoring **8% or more**.
 
 > **Viva line:** "The neural network was overconfident on mixed-topic articles because it was trained on single-label data. I combined it with the TF-IDF model. Accuracy didn't drop, the confidence became realistic, and the app can show a second related topic."
 
@@ -380,7 +380,7 @@ Accuracy went **up** (DistilBERT alone 91.6% → combined 92.2%), and the site c
 
 | Model | Accuracy | Macro F1 | BBC 2004–05 (211) | HuffPost (1,000) | BBC 2017–25 (750) |
 |---|---|---|---|---|---|
-| **Combined** (used by the site) | **92.2%** | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
+| **Combined** (used by the site) | **92.1%** | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
 | DistilBERT | 91.6% | 91.6% | 97.6% | 88.7% | 93.9% |
 | TF-IDF + Logistic Regression | 88.3% | 88.3% | 98.1% | 82.2% | 93.6% |
 
@@ -465,7 +465,7 @@ The "clue words" come from the TF-IDF model: for each word in your text, its TF-
    - A warning when confidence is under 60% ("might cover more than one topic").
    - "Recent predictions" saved in your browser.
 2. **📊 Performance:**
-   - The final grade (92.2%), with a score for each of the three datasets.
+   - The final grade (92.1%), with a score for each of the three datasets.
    - "Why this model?", comparing all three models.
    - "The glow-up": 68% → 88% after adding modern data.
    - Precision, recall and F1 per category.
@@ -505,7 +505,7 @@ The normal PyTorch version needs about 800 MB of memory. We:
 1. **Exported** DistilBERT to **ONNX**, a standard model format that a much lighter engine (ONNX Runtime) can run without PyTorch.
 2. **Quantised** it to **int8**: each weight is stored in 1 byte instead of 4, so the model shrank from **256 MB to 67 MB**.
 
-Accuracy stayed the same: the compressed version 3 model scores **92.4%** on the test set, against 92.2% for the full one (the small difference comes from slightly different tokenizer settings). This shows a model can shrink 4× with almost no loss.
+Accuracy stayed the same: the compressed version 3 model scores **92.4%** on the test set, against 92.1% for the full one (the small difference comes from slightly different tokenizer settings). This shows a model can shrink 4× with almost no loss.
 
 ### Problem 2: the server kept crashing ("out of memory")
 
@@ -538,13 +538,13 @@ Render's free server **sleeps after 15 minutes** without visitors, and waking ta
 
 | Test | What it checks | Result |
 |---|---|---|
-| **Held-out test set** | 1,961 articles never used in training | 92.2% accuracy |
+| **Held-out test set** | 1,961 articles never used in training | 92.1% accuracy |
 | **Automated API tests** (`pytest backend/tests`) | Correct predictions, "also related" topics, error messages, size limits | 17 / 17 pass |
 | **Live real-world test** (`python scripts/live_test.py`) | Today's articles from BBC, The Guardian and The Hindu, sent to the live site | **35 / 42** on 16 Nov (version 2), **30 / 42** on 1 Dec (version 3) |
 | **Old vs new on the same articles** | 84 articles from 1 Dec, classified by both versions | version 2: 65 / 84, version 3: **66 / 84** |
 | **Edge cases** (same script) | Empty text, too short, too long, ALL CAPS, no punctuation, emoji, pasted HTML, Hindi, gibberish, a recipe, prompt-injection text… | **21 / 21** behave correctly |
 
-**Why lower on live news than the 92.2% test score?** It is late-2026 news, newer than any training data, and partly Indian writing. Most misses are borderline: the BBC filed the same Nvidia story under **both** Business and Tech, so one answer always counts as "wrong", and on 1 December many Politics stories were about AI policy, which the model reads as Tech. Each run uses different articles, so to compare versions fairly we ran both on the **same** 84 articles.
+**Why lower on live news than the 92.1% test score?** It is late-2026 news, newer than any training data, and partly Indian writing. Most misses are borderline: the BBC filed the same Nvidia story under **both** Business and Tech, so one answer always counts as "wrong", and on 1 December many Politics stories were about AI policy, which the model reads as Tech. Each run uses different articles, so to compare versions fairly we ran both on the **same** 84 articles.
 
 **A testing lesson:** at first The Hindu scored only 5/12. That was a bug in the **test script**: it grabbed the website's menus and newsletter boxes (which mention "technology") instead of the article. After fixing the script to read only the article body, The Hindu scored **12/12**. Always check the test before blaming the model.
 
@@ -681,7 +681,7 @@ This is the order things happened. It's a good way to answer "how did you build 
 12. **Security check.** Scanned dependencies for known vulnerabilities, added size limits, then made the GitHub repo public.
 13. **Real-world testing.** Tested 42 live articles and 21 edge cases. This found the out-of-memory crash, which was fixed (section 13).
 14. **Report.** Wrote `reports/REPORT.md` with all metrics, screenshots, limitations and a conclusion.
-15. **Version 3 (more and newer data).** Live testing showed long modern articles were the weak spot, so we added 7,500 recent BBC articles (2017–25) and 12,049 more HuffPost items, used class weights, and chose the best mix on the validation set. Test accuracy rose to 92.2%; on recent BBC news from 87.6% to 94.4%.
+15. **Version 3 (more and newer data).** Live testing showed long modern articles were the weak spot, so we added 7,500 recent BBC articles (2017–25) and 12,049 more HuffPost items, used class weights, and chose the best mix on the validation set. Test accuracy rose to 92.1%; on recent BBC news from 87.6% to 94.4%.
 
 > **If your teacher asks whether you used AI tools:** be honest. AI coding assistants were used to help write and review code, the way developers use them professionally. What matters is that you understand every decision in this guide: why three datasets, why a baseline, why the combined model, why ONNX. Those are the parts to be able to explain in your own words.
 
@@ -759,7 +759,7 @@ Precision: when it says sport, how often is it right? Recall: of all real sport 
 Rows are true categories, columns are predictions. The diagonal is correct. Our most common mistake is business ↔ tech, for stories like tech companies' earnings that are genuinely both.
 
 **Q: What is the combined model, and why use it?**
-An **ensemble**: a 60/40 mix of DistilBERT's and TF-IDF's probabilities, with the mix chosen on the validation set. It has the best accuracy (92.2%) and fixes DistilBERT's overconfidence on mixed-topic articles, so the site can show "Also related" topics.
+An **ensemble**: a 60/40 mix of DistilBERT's and TF-IDF's probabilities, with the mix chosen on the validation set. It has the best accuracy (92.1%) and fixes DistilBERT's overconfidence on mixed-topic articles, so the site can show "Also related" topics.
 
 **Q: Why DistilBERT and not BERT or GPT?**
 DistilBERT is 40% smaller and 60% faster than BERT with almost the same accuracy, and it trains on a laptop. GPT-style models are built to generate text and are far larger; for picking one of 5 labels, a fine-tuned encoder is the right tool.
@@ -768,7 +768,7 @@ DistilBERT is 40% smaller and 60% faster than BERT with almost the same accuracy
 The browser sends an HTTP POST request with the article as JSON to `/api/predict`. The Cloudflare Worker forwards it to the FastAPI server on Render, which runs both models and returns JSON with the category and probabilities.
 
 **Q: How did you fit a 256 MB model on a free 512 MB server?**
-Exported it to ONNX and quantised it to int8 (1 byte per weight instead of 4). That made it 67 MB with no loss in accuracy (92.4% compressed vs 92.2% full).
+Exported it to ONNX and quantised it to int8 (1 byte per weight instead of 4). That made it 67 MB with no loss in accuracy (92.4% compressed vs 92.1% full).
 
 **Q: How did you test it?**
 A held-out test set of 1,961 articles, 17 automated API tests, and a live test on 42 real articles from BBC, The Guardian and The Hindu (35 correct), plus 21 edge cases (all handled).

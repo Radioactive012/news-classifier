@@ -113,7 +113,7 @@ On the 1,961 test articles (version 3, the models the app uses):
 
 | Model | Overall accuracy | Macro F1 | BBC 2004–05 (211) | HuffPost 2012–22 (1,000) | BBC 2017–25 (750) |
 |---|---|---|---|---|---|
-| **Combined** (used by the app) | **92.2%** | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
+| **Combined** (used by the app) | **92.1%** | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
 | DistilBERT (fine-tuned) | 91.6% | 91.6% | 97.6% | 88.7% | 93.9% |
 | TF-IDF + Logistic Regression | 88.3% | 88.3% | 98.1% | 82.2% | 93.6% |
 
@@ -276,7 +276,7 @@ This project built a working NLP system that classifies news articles into five 
 5. Evaluation with accuracy, precision, recall, F1 and confusion matrices.
 6. A web interface where anyone can paste an article and see its category.
 
-The final combined model classifies **92.2%** of 1,961 unseen test articles correctly (macro F1 92.1%), against 88.3% for TF-IDF alone. On real articles published in November 2026 by three outlets in two countries, version 2 was right **35 times out of 42**, and the system handled all 21 edge cases without errors.
+The final combined model classifies **92.1%** of 1,961 unseen test articles correctly (macro F1 92.1%), against 88.3% for TF-IDF alone. On real articles published in November 2026 by three outlets in two countries, version 2 was right **35 times out of 42**, and the system handled all 21 edge cases without errors.
 
 The main lessons:
 - **Training data mattered more than the choice of model.** Adding modern HuffPost news raised accuracy on modern news from 68% to 88%, and adding recent full-length BBC articles raised accuracy on 2017–25 news from 88% to 94%.

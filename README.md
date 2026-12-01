@@ -20,7 +20,7 @@ Trained and tested on three datasets (31,653 articles): **BBC News** (full artic
 
 | Model | Overall | BBC 2004–05 | HuffPost 2012–22 | BBC 2017–25 |
 |---|---|---|---|---|
-| **Combined** (used by the app) | **92.2%** | **98.1%** | **89.2%** | **94.4%** |
+| **Combined** (used by the app) | **92.1%** | **98.1%** | **89.2%** | **94.4%** |
 | DistilBERT (fine-tuned neural network) | 91.6% | 97.6% | 88.7% | 93.9% |
 | TF-IDF + Logistic Regression (baseline) | 88.3% | 98.1% | 82.2% | 93.6% |
 | *Version 1 DistilBERT, trained on BBC only* | — | *98.6%* | *68.1%* | — |
@@ -110,7 +110,7 @@ The live site has two parts:
 | AI API (`backend/`) | Render web service, free plan, Singapore | Free (sleeps when idle) |
 | Model files | Public Hugging Face repo [`Radioactive012/news-classifier-models`](https://huggingface.co/Radioactive012/news-classifier-models) | Free |
 
-Render's free plan has 512 MB of memory, and the PyTorch server needs about 800 MB. So the online server uses **ONNX Runtime** with an int8-compressed copy of DistilBERT instead (67 MB instead of 256 MB, about 400 MB of memory). It scores 92.4% on the test set against 92.2% for the full PyTorch model. The backend picks ONNX automatically when PyTorch is not installed; locally you can force it with `NEWS_ENGINE=onnx`.
+Render's free plan has 512 MB of memory, and the PyTorch server needs about 800 MB. So the online server uses **ONNX Runtime** with an int8-compressed copy of DistilBERT instead (67 MB instead of 256 MB, about 400 MB of memory). It scores 92.4% on the test set against 92.1% for the full PyTorch model. The backend picks ONNX automatically when PyTorch is not installed; locally you can force it with `NEWS_ENGINE=onnx`.
 
 **Update the AI after retraining:**
 
